@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { freshness, isState, isEnvelope } from './src/station-state.ts';
+const recordings=JSON.parse(fs.readFileSync(new URL('./public/replay/recordings.json',import.meta.url)));
+const s={...recordings.runs[1].frames[0],stream:'live',timestamp_unix:100,feedback_timestamp_unix:100};
+const e={state:s,received_at_unix:100,server_time_unix:100,timeout_s:5};
+test('all exported states match v1',()=>{for(const r of recordings.runs)for(const s of r.frames)assert.ok(isState(s));});
+test('fresh -> timeout even without socket close',()=>{assert.equal(freshness(e,0),'fresh');assert.equal(freshness(e,5.1),'stale');});
+test('cached GET does not renew source freshness',()=>{assert.equal(freshness({...e,server_time_unix:108},0),'stale');});
+test('old source and old hardware feedback stay stale after new relay receipt',()=>{assert.equal(freshness({...e,received_at_unix:110,server_time_unix:110},0),'stale');assert.equal(freshness({...e,state:{...s,feedback_timestamp_unix:90}},0),'stale');});
+test('reconnect requires new source timestamps',()=>{assert.equal(freshness({...e,state:{...s,seq:2,timestamp_unix:110,feedback_timestamp_unix:110},received_at_unix:110,server_time_unix:110},0),'fresh');});
+test('history cannot silently become live; test explicitly keeps historical source time',()=>{assert.equal(freshness({...e,state:{...s,stream:'history'}},0),'stale');assert.equal(freshness({...e,state:{...s,stream:'test',timestamp_unix:1}},0),'fresh');});
+test('no data and bad schemas are handled',()=>{assert.equal(freshness(null,10),'waiting');assert.equal(isState({...s,joints_rad:[1,2]}),false);assert.equal(isState({...s,holding:'false'}),false);assert.equal(isEnvelope({...e,timeout_s:999}),false);});

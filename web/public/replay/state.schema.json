@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Station display state v1",
+  "type": "object",
+  "required": [
+    "feedback_timestamp_unix",
+    "gripper_position_rad",
+    "holding",
+    "feedback_ready",
+    "local_armed",
+    "backend_armed",
+    "safety_status",
+    "alarm",
+    "event",
+    "joints_rad",
+    "torque_nm",
+    "schema_version",
+    "station_id",
+    "session_id",
+    "seq",
+    "stream",
+    "source",
+    "timestamp_unix",
+    "activity",
+    "mode"
+  ],
+  "properties": {
+    "feedback_timestamp_unix": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "gripper_position_rad": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "holding": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "feedback_ready": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "local_armed": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "backend_armed": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "safety_status": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "alarm": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "event": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "joints_rad": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "number"
+      }
+    },
+    "torque_nm": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "number"
+      }
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "station_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "session_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "stream": {
+      "enum": [
+        "history",
+        "live",
+        "test"
+      ]
+    },
+    "source": {
+      "enum": [
+        "hardware",
+        "simulation"
+      ]
+    },
+    "timestamp_unix": {
+      "type": "number"
+    },
+    "activity": {
+      "type": "string"
+    },
+    "mode": {
+      "type": "object",
+      "required": [
+        "value",
+        "evidence"
+      ],
+      "properties": {
+        "value": {
+          "enum": [
+            "automatic",
+            "manual",
+            "unknown"
+          ]
+        },
+        "evidence": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "offset_s": {
+      "type": "number",
+      "minimum": 0
+    },
+    "evidence_ref": {
+      "type": "string"
+    },
+    "recorded_step": {
+      "type": "integer"
+    },
+    "motion_mode": {
+      "type": "string"
+    },
+    "tcp_unity_m": {
+      "type": "object",
+      "required": [
+        "x",
+        "y",
+        "z"
+      ],
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "z": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

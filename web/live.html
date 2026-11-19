@@ -1,84 +1,31 @@
 <!doctype html>
 <html lang="zh-CN">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http%3A//www.w3.org/2000/svg%22%20viewBox=%220%200%20512%20512%22%3E%3Cpath%20fill=%22%232ee584%22%20d=%22M329.78%2020.344c-.842.003-1.687.005-2.53.03-25.534.782-51.27%2011.864-71.53%2032.064-40.637%2040.512-45.503%2099.74-12.75%20162.156%207.468-7.77%2017.948-12.625%2029.5-12.625%201.63%200%203.228.123%204.81.31-7.385-12.674-12.023-25.99-13.467-39.686-2.692-25.526%205.91-51.74%2025.906-75.594%2017.222-20.545%2042.123-29.6%2066.967-32.313%2015.924-1.738%2031.875-.833%2046.72%201.25-21.29-24.748-47.497-35.683-73.626-35.593zm127.94%2089.75c2.057%2014.84%202.9%2030.782%201.06%2046.687-2.86%2024.738-12.102%2049.482-32.686%2066.626-23.92%2019.92-50.076%2028.506-75.563%2025.813-12.917-1.366-25.496-5.572-37.53-12.25.288%201.948.438%203.942.438%205.968%200%2011.155-4.536%2021.308-11.844%2028.718C363.07%20302.49%20421.276%20296.65%20461.28%20256.78c23.21-23.127%2034.594-52.96%2031.97-81.81-2.11-23.183-13.242-45.94-35.53-64.876zM272.47%20220.656c-12.417%200-22.283%209.866-22.283%2022.28%200%2012.417%209.866%2022.283%2022.282%2022.283%2012.414%200%2022.28-9.867%2022.28-22.283%200-12.415-9.866-22.28-22.28-22.28zm-39.72%2012.25C161.344%20259.196%2083.694%20294.76%2019.094%20348.03v82.376c67.566-58.922%20143.974-114.322%20208.72-145.25-31.175%2064.465-87.04%20140.404-146.158%20207.688h78.72c52.763-63.457%2090.673-139.32%20118-209.375-1.93.28-3.903.436-5.907.436-22.517%200-40.97-18.452-40.97-40.97%200-3.46.43-6.812%201.25-10.03z%22/%3E%3C/svg%3E" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="运行监控：PICO/Unity VR 画面大屏、双相机画面、急停与关节遥测趋势。" />
-    <title>运行监控 · 退役动力电池安全拆解数字孪生遥操作系统</title>
-  </head>
-  <body>
-    <header id="site-nav"></header>
-    <div class="ambient" aria-hidden="true"><div class="grid-bg"></div><div class="orb orb-b"></div></div>
-
-    <h1 class="sr-only">运行监控</h1>
-    <main class="page-shell monitor">
-      <!-- 左：PICO · Unity VR 主画面（大半区域） -->
-      <section class="mn-left">
-        <div class="hud-panel mn-main-video" id="pico-video-box">
-          <div class="mn-video-tag"><span class="lamp lamp-warn"></span>PICO · Unity VR 画面</div>
-          <video id="pico-video" playsinline muted loop preload="metadata"></video>
-          <div class="mn-video-ph" id="pico-ph" hidden>
-            <div class="ph-ico">
-              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="14" height="14" rx="2"/><path d="M22 9l-6 4 6 4V9z"/></svg>
-            </div>
-            <b>画面待接入</b>
-            <span>P5 接入 OBS → MediaMTX → WebRTC 实时流</span>
-          </div>
-          <button type="button" class="mn-fs-btn" id="fs-btn" title="全屏" aria-label="全屏"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m21-3V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button>
-        </div>
-      </section>
-
-      <!-- 中：双相机竖向并排 -->
-      <section class="mn-mid">
-        <div class="hud-panel mn-cam" id="cam-a-box">
-          <div class="mn-video-tag sm"><span class="lamp lamp-warn"></span>相机 A · 工位全景</div>
-          <video id="cam-a-video" playsinline muted loop preload="metadata"></video>
-          <img id="cam-a" alt="相机 A 画面" hidden />
-          <div class="mn-video-ph sm" hidden><b>画面待接入</b><span>MJPEG · P5</span></div>
-        </div>
-        <div class="hud-panel mn-cam" id="cam-b-box">
-          <div class="mn-video-tag sm"><span class="lamp lamp-warn"></span>相机 B · 特写位</div>
-          <video id="cam-b-video" playsinline muted loop preload="metadata"></video>
-          <img id="cam-b" alt="相机 B 画面" hidden />
-          <div class="mn-video-ph sm" hidden><b>画面待接入</b><span>MJPEG · P5</span></div>
-        </div>
-      </section>
-
-      <!-- 右：急停（视觉最重·独立区） + 系统状态 + 速度档 -->
-      <aside class="mn-right col-stack">
-        <section class="hud-panel hud-card mn-estop-card">
-          <h2 class="hud-title">急停</h2>
-          <button type="button" class="estop" id="estop-btn" aria-label="急停">
-            <span class="estop-ring"></span>
-            <span class="estop-core">STOP</span>
-          </button>
-          <button type="button" class="estop-reset" id="estop-reset" hidden>复位急停</button>
-          <p class="estop-note t-lo">双键急停（A+B 长按 0.8 s）切断动力 · 链路经 P5 桥接下发</p>
-        </section>
-        <section class="hud-panel hud-card mn-card">
-          <h2 class="hud-title">链路状态</h2>
-          <ul class="stat-list" id="mn-stats"></ul>
-        </section>
-        <section class="hud-panel hud-card mn-card">
-          <h2 class="hud-title">遥操作速度</h2>
-          <div class="speed-gear" id="speed-gear" role="radiogroup" aria-label="速度档位"></div>
-          <p class="t-lo mn-gear-note">档位经 WebSocket 下发 PC 权威端（P5）</p>
-        </section>
-        <section class="hud-panel hud-card mn-card">
-          <h2 class="hud-title">实时力矩 · 6+1 轴</h2>
-          <ul class="torque-list" id="torque-list"></ul>
-          <p class="t-lo mn-gear-note" id="tq-src">（演示数据 · 伴生服务在线时自动切换实时）</p>
-        </section>
-      </aside>
-
-      <!-- 底部：关节遥测趋势（ECharts；当前演示数据） -->
-      <footer class="hud-panel hud-card mn-trend">
-        <h2 class="hud-title">关节遥测 · J1–J6 角度曲线 <span class="t-lo" style="font-weight:400;letter-spacing:0" id="trend-src">（演示数据 · 伴生服务在线时自动切换实时）</span></h2>
-        <div id="trend-chart"></div>
-      </footer>
-    </main>
-
-    <script type="module" src="/src/live.ts"></script>
-  </body>
-</html>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>历史回放 · 退役电池智能拆解工作站</title></head>
+<body class="station-page">
+<header id="site-nav"></header>
+<main class="station-shell">
+  <div class="station-heading"><div><p class="eyebrow">运行监控 / 观众展示</p><h1>退役电池智能拆解工作站</h1><p class="subtitle">跟随真实记录，了解一次作业如何完成。</p></div><span class="readonly-tag">只读展示</span></div>
+  <div class="view-switch" aria-label="展示来源"><button id="history-tab" aria-pressed="true">历史回放</button><button id="stream-tab" aria-pressed="false">数据接入验证</button><span>操作仅影响浏览器视图</span></div>
+  <section id="history-tools" class="history-tools"><label for="recording">选择记录</label><select id="recording"></select><p id="record-description"></p></section>
+  <section id="stream-tools" class="stream-tools" hidden><label for="endpoint">只读数据地址</label><input id="endpoint" type="url" value="http://127.0.0.1:8877/api/state"><button id="connect">连接展示数据</button><p>本地验收流会明确显示“联调测试”，不会显示为实时机械臂。连接仅发起 GET。</p></section>
+  <div id="source-banner" class="source-banner" role="status"><strong id="source-label">历史回放</strong><span id="source-detail">来自本地实机测试日志；与当前机械臂在线状态无关。</span></div>
+  <div class="station-grid">
+    <section class="replay-main hud-panel">
+      <div class="activity-head"><div><p class="eyebrow">记录中的动作</p><h2 id="activity">正在加载记录…</h2></div><span id="frame-counter" class="record-counter"></span></div>
+      <div class="pose-stage" id="pose-stage" aria-label="日志关节姿态参考视图"><div id="model-status">加载原网站机械臂模型…</div><div class="pose-caption">关节姿态参考 · 夹爪几何未映射<br>按记录点更新，不生成缺失轨迹</div><div id="stale-overlay" hidden><strong>数据已中断</strong><span>画面已冻结，仅保留最后一次记录</span></div></div>
+      <div class="record-time"><span>数据时间（北京时间）</span><time id="data-time">—</time><span id="age-note">—</span></div>
+      <div id="playback-controls" class="playback-controls"><button id="play" class="primary">播放回放</button><button id="previous">上一记录</button><button id="next">下一记录</button><label for="speed">速度</label><select id="speed"><option value="1">1×</option><option value="4">4×</option><option value="16" selected>16×</option></select><span id="playback-time">—</span><label class="sr-only" for="scrubber">回放进度</label><input id="scrubber" type="range" min="0" max="100" value="0" step="0.001"></div>
+      <p class="snapshot-note" id="snapshot-note"></p>
+    </section>
+    <aside class="record-details">
+      <section class="hud-panel mode-panel"><h2 class="hud-title">自动 / 人工模式</h2><strong id="mode-label">未记录</strong><p id="mode-evidence"></p></section>
+      <section class="hud-panel"><h2 class="hud-title">这条记录能确认什么</h2><dl class="facts"><div><dt>硬件反馈</dt><dd id="feedback">—</dd></div><div><dt>本地 / 后端使能</dt><dd id="armed">—</dd></div><div><dt>夹爪电机位置</dt><dd id="gripper">—</dd></div><div><dt>独立夹持状态</dt><dd id="holding">未记录</dd></div><div><dt>报警事件</dt><dd id="alarm">未记录</dd></div><div><dt>安全状态原值</dt><dd id="safety">—</dd></div></dl><p class="fine-note">“未记录”不代表正常、未夹持或未发生。</p></section>
+      <section class="hud-panel provenance"><h2 class="hud-title">来源与时间</h2><p id="source-file"></p><p>最后接收更新<br><time id="last-update">历史文件，无实时连接</time></p><p id="evidence-ref"></p><a id="download" href="./replay/recordings.json" download>下载回放数据</a></section>
+    </aside>
+  </div>
+  <section class="hud-panel telemetry"><div class="section-heading"><h2 class="hud-title">实测关节与力矩</h2><span>J1–J6 · 当前记录值</span></div><div id="joint-values" class="joint-values"></div><p class="fine-note">角度由日志 measured_rad 换算；力矩直接使用 torque_nm，不使用原站点演示波形。</p></section>
+  <section id="timeline-section" class="hud-panel timeline-panel"><div class="section-heading"><h2 class="hud-title">过程记录</h2><span>点击跳转到对应时间</span></div><div id="timeline" class="timeline"></div></section>
+  <details class="hud-panel evidence-panel"><summary>数据边界与原始记录</summary><p id="limitations"></p><p>未绑定原网站视频：没有证据证明视频和本次日志同一时间，因此不作为同步画面。</p><pre id="raw-record"></pre><div id="source-hashes"></div></details>
+  <footer>基于现有网站运行监控页的本地预览 · 控制继续由本地工作站处理</footer>
+</main><script type="module" src="/src/station.ts"></script>
+</body></html>

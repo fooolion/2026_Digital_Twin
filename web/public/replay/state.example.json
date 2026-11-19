@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "station_id": "battery-station-01",
+  "session_id": "20261102-170200-421",
+  "seq": 4,
+  "stream": "history",
+  "source": "hardware",
+  "timestamp_unix": 1793610240.716,
+  "feedback_timestamp_unix": 1793610240.701404,
+  "mode": {
+    "value": "automatic",
+    "evidence": "到位后自动调整上下夹持方向，TCP保持原位置，角速度上限5°/s"
+  },
+  "activity": "自动调整夹持朝向",
+  "joints_rad": [
+    0.00972747802734375,
+    -1.2590599060058594,
+    -0.09021854400634766,
+    -1.1224918365478516,
+    0.01926422119140625,
+    0.02880096435546875
+  ],
+  "torque_nm": [
+    -0.34871864318847656,
+    2.00341796875,
+    -4.05470085144043,
+    -1.9511594772338867,
+    -0.07081794738769531,
+    -0.1196584701538086
+  ],
+  "gripper_position_rad": -0.055123329162597656,
+  "holding": null,
+  "feedback_ready": true,
+  "local_armed": true,
+  "backend_armed": true,
+  "safety_status": "",
+  "alarm": null,
+  "event": "到位后自动调整上下夹持方向，TCP保持原位置，角速度上限5°/s",
+  "offset_s": 120.28800010681152,
+  "tcp_unity_m": {
+    "x": -0.3300459682941437,
+    "y": 0.15086200833320618,
+    "z": 3.3155083656311035e-05
+  },
+  "evidence_ref": "20261102-170200-421.jsonl:L4",
+  "recorded_step": 2
+}

@@ -5,6 +5,11 @@
   grid-template-rows: 1fr auto;
 }
 .cp-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+#home-pose-status { position:absolute;top:52px;left:14px;right:14px;padding:12px;border:1px solid #28826c;border-radius:8px;background:#123c35e6;font-size:16px;color:#c5f9e5; }
+#home-pose-status.is-stale { border-color:#a34758;background:#321c25e6;color:#ffd1d6; }
+#home-update { overflow-wrap:anywhere;font-size:14px!important;margin-bottom:10px!important; }
+.cp-card .stat-list li { flex-wrap:wrap;gap:6px; }
+.cp-card .stat-list .val { white-space:normal; }
 .cp-card { padding: 14px 14px 12px; }
 
 

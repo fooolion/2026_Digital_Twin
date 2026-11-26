@@ -23,15 +23,15 @@
           <ul class="stat-list" id="stat-list"></ul>
         </section>
         <section class="hud-panel hud-card cp-card">
-          <h2 class="hud-title">性能指标</h2>
+          <h2 class="hud-title">控制与展示说明</h2><p class="t-lo">默认软件配置与操作说明；不代表本次实测精度。</p>
           <div class="kpis" id="kpi-list"></div>
         </section>
         <section class="hud-panel hud-card cp-card">
-          <h2 class="hud-title">场景配置</h2>
+          <h2 class="hud-title">浏览器演示场景</h2>
           <ul class="stat-list kv" id="scene-list"></ul>
         </section>
         <section class="hud-panel hud-card cp-card" id="task-card">
-          <h2 class="hud-title">当前任务</h2>
+          <h2 class="hud-title">工作站最近状态</h2><p id="home-update" class="t-lo"></p>
           <p class="task-state"><b id="task-name">历史回放可观看</b></p>
           <p class="t-mid" id="task-desc">查看真实母线测试记录，机械臂离线也能观看。<a href="live.html">打开只读回放</a></p>
         </section>
@@ -40,9 +40,9 @@
       <!-- 右侧：三维视口（官方真机 URDF；完整仿真进入②） -->
       <section class="cp-center">
         <div id="cockpit-3d" aria-label="机械臂三维预览视口"></div>
-        <div class="vp-tag">3D 视口 · 预览模式（左键旋转 · 右键平移 · 滚轮缩放）</div>
-        <div class="vp-actions">
-          <a class="btn-solid" href="sim.html">进入仿真规划 →</a>
+        <div class="vp-tag">只读姿态参考（左键旋转 · 右键平移 · 滚轮缩放）</div>
+        <div id="home-pose-status" role="status">等待 Unity 数据</div><div class="vp-actions">
+          <a class="btn-solid" href="live.html?view=live">查看 Unity 实时状态</a>
           <a class="btn-ghost" href="live.html">工作站历史回放</a>
         </div>
       </section>

@@ -21,15 +21,15 @@
         <div class="relative z-10 px-6 max-w-[1060px] mx-auto w-full">
           <span class="badge" data-hero><i></i>退役动力电池 · 安全拆解工作站</span>
           <h1 data-hero>面向退役动力电池安全拆解的<br /><span class="grad-text">数字孪生遥操作系统</span></h1>
-          <p class="sub" data-hero>人不进高危现场，让机器进去。PICO VR 沉浸遥操作 × MuJoCo 物理仿真 × 真机闭环——一台可以在浏览器里开动的电池拆解工作站。</p>
+          <p class="sub" data-hero>人不进高危现场，让机器进去。PICO VR 沉浸遥操作 × MuJoCo 物理仿真 × 真机闭环——通过浏览器查看工作站状态和历史回放，控制由本地 Unity / Windows 工作站负责。</p>
           <div class="ctas" data-hero>
             <a class="btn-solid" href="index.html">← 返回总览工作台</a>
             <a class="btn-ghost" href="sim.html">进入仿真规划</a>
           </div>
           <div class="stats" data-hero>
             <div class="stat glass"><b>6+1</b><span>自由度 · 含齿条夹爪</span></div>
-            <div class="stat glass"><b>9.18 mm</b><span>双相机正交定位残差</span></div>
-            <div class="stat glass"><b>0.8 s</b><span>A+B 长按双键急停</span></div>
+            <div class="stat glass"><b>历史指标</b><span>双相机定位结果请以对应测试记录为准</span></div>
+            <div class="stat glass"><b>本地控制</b><span>网页不提供使能或急停操作</span></div>
             <div class="stat glass"><b>92 %</b><span>变形工况拆解成功率</span></div>
           </div>
         </div>
@@ -96,11 +96,11 @@
           </div>
           <div class="why-row glass">
             <div class="w-what"><h3>PICO 4</h3><span>而非 Quest</span></div>
-            <p>A/B 物理急停键位与三级防护设计直接对应；国产生态，设备与 SDK 通路现成。</p>
+            <p>A 键请求人工接管，B 键请求停止并失能；手柄软件停止不能替代现场物理急停。网页仅展示状态，不提供实机控制。</p>
           </div>
           <div class="why-row glass">
             <div class="w-what"><h3>WebSocket 桥</h3><span>而非 WebRTC 全扛</span></div>
-            <p>遥测与低频指令是小流量，同源部署浏览器原生；WebRTC 只扛 PICO 大屏视频——按流量特征选协议。</p>
+            <p>网站只接收展示数据；机械臂命令由本地工作站处理。相机与 PICO 预览使用独立只读通道，与控制链路分离。</p>
           </div>
         </div>
       </section>
@@ -112,7 +112,7 @@
           <div class="hi glass"><span class="h-tag">视觉</span><h3>五阶段抓取锁存契约</h3><p>俯视＋正视双相机 ArUco 解算位姿，抓牢瞬间冻结视觉、改运动学跟随，杜绝视觉与物理引擎双源驱动冲突。</p></div>
           <div class="hi glass"><span class="h-tag">感知</span><h3>Unity 盲区推演</h3><p>定位出的母排位姿实时映射至 VR 虚拟场景，操作员借三维虚拟空间感知实际作业空间。</p></div>
           <div class="hi glass"><span class="h-tag">操控</span><h3>DeltaTracking 消抖</h3><p>手柄增量位移算法，人手微颤被挡在产线之外。</p></div>
-          <div class="hi glass"><span class="h-tag">安全</span><h3>0.8 s 双键急停</h3><p>锁定→使能→急停三级状态机，A+B 长按 0.8 s 切断动力；力矩突变至零输出 ≤200 ms，较人工急停快 5～10 倍。</p></div>
+          <div class="hi glass"><span class="h-tag">安全</span><h3>控制留在本地</h3><p>操作员在本地工作站与 PICO 执行控制。网页只读展示，断流后保留最后更新时间并标记中断，不以网页状态代替现场安全判断。</p></div>
           <div class="hi glass"><span class="h-tag">保真</span><h3>真机标定仿真</h3><p>反射转子惯量实测回填，仿真—真机坠落时序误差 31°→2.4°；浏览器加载与真机同一 MJCF 模型。</p></div>
           <div class="hi glass"><span class="h-tag">链路</span><h3>虚实数据桥</h3><p>FastAPI · WebSocket 伴生桥接，操作员互斥 + 背压广播；五端六链路 200 ms 通信超时保护，断连自动停机。</p></div>
           <div class="hi glass"><span class="h-tag">自适应</span><h3>双模式自动切换</h3><p>先停·再报·后接管：力矩异常自动停机，VR 第一视角随时抢占人工处置。</p></div>
@@ -122,7 +122,8 @@
 
       <!-- ===== 系统实拍（视频懒加载：进视口才拉流，见 about.ts）===== -->
       <section class="sec" id="media">
-        <h2 class="sec-title" data-rise>系统实拍</h2>
+        <h2 class="sec-title" data-rise>历史演示视频</h2>
+        <p>以下为独立历史实拍，不是当前相机直播，也不与回放日志自动同步。</p>
         <div class="mats" data-stagger>
           <figure class="mat-vid">
             <video data-clip="about-arm.mp4" muted loop playsinline preload="metadata"></video>

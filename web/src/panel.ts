@@ -102,7 +102,7 @@ export function createJointPanel(
       </div>
       <div class="jp-grip-btns">
         <button type="button" class="jp-btn" id="jp-clear">⨯ 清除路径</button>
-        <button type="button" class="jp-btn" id="jp-send">⇩ 下发实体臂</button>
+        <button type="button" class="jp-btn" id="jp-send">查看工作站状态</button>
       </div>
     </div>
     <button type="button" class="jp-reset" id="jp-reset">

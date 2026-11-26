@@ -23,24 +23,8 @@
       <div id="status">初始化…</div>
       <div id="ikerr"></div>
     </div>
-    <div id="tip">拖动绿球控制机械臂 · 空白处左键旋转视角 · 滚轮缩放</div>
+    <div id="tip">浏览器独立仿真 · 不连接 Unity / 实机 · 拖动绿球仅改变仿真</div>
     <aside id="jpanel"></aside>
-    <div id="send-modal" role="dialog" aria-modal="true" aria-labelledby="sm-title">
-      <div class="sm-card">
-        <h3 id="sm-title">⇩ 下发实体臂</h3>
-        <p class="sm-sub">将当前验证通过的路径经安全校验下发至 reBot B601-DM 真机执行。</p>
-        <ul class="sm-check">
-          <li>作业半径 0.8 m 内人员清场</li>
-          <li>急停（A+B 双键长按 0.8 s 切断）已就位</li>
-          <li>当前路径已在仿真中验证通过</li>
-        </ul>
-        <div class="sm-note">真机下发链路将在 P5（FastAPI + WebSocket 桥）接入后开放，当前为界面预览。</div>
-        <div class="sm-btns">
-          <button type="button" class="jp-btn" id="sm-cancel">取消</button>
-          <button type="button" class="jp-btn jp-on" id="sm-confirm">确认下发</button>
-        </div>
-      </div>
-    </div>
     <!-- sm-* 弹窗样式已迁 src/sim.css -->
     <script type="module" src="/src/sim.ts"></script>
   </body>

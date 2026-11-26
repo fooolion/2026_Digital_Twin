@@ -1,3 +1,6 @@
+import { subscribeWorkstation } from './workstation-status';
+let picoReady=false,picoMessage='等待工作站连接状态';
+subscribeWorkstation(v=>{const p=v.status?.modules.find(m=>m.id==='pico');picoReady=v.status?.controller.fresh===true && p?.ready===true;picoMessage=v.kind==='available'?(p?.reason||'未提供头显状态'):'工作站状态不可用';});
 /**
  * 总览驾驶舱（老师工作流入口：操作员工作台）。
  * 布局：左系统状态 + 中真机 URDF 三维视口 + 右 KPI + 底部四步工作流。
@@ -8,35 +11,30 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { mountBackdrop, mountSceneHorizon } from './backdrop';
-import { mountNav, renderStatList, type StatItem } from './nav';
-import { watchCompanion } from './companion';
-import { loadBattery } from './battery';
+import { mountNav, renderStatList } from './nav';
+import { subscribeFeed, modeText, displayTime } from './viewer-feed';
+import { mountWorkstationStatus } from './workstation-status';
+import './workstation-status.css';
+import type { StationState } from './station-state';
+import { loadWorkcell } from './workcell';
 import { PAGE_HREF } from './nav';
 import './theme.css';
 import './cockpit.css';
 
 /* ===== 配置区（数据驱动预留） ===== */
 
-// 系统链路状态：lamp = ok | warn | off
-const SYSTEM: (StatItem & { href: string; probe?: 'companion' })[] = [
-  { name: '仿真引擎（MuJoCo WASM）', lamp: 'ok', state: '在线', href: 'sim.html' },
-  { name: 'PICO · Unity VR 链路', lamp: 'warn', state: '待接入（P5）', href: 'live.html' },
-  { name: '实体机械臂 B601-DM', lamp: 'off', state: '离线 · 未使能', href: 'teleop.html' },
-  { name: '伴生服务（视频/桥接）', lamp: 'warn', state: '探测中…', href: 'live.html', probe: 'companion' },
-];
-
 // 场景配置（与 sim 场景实况同步：电池模组 2026-10-28 上场景，44cm 正前方）
 const SCENE = [
   { name: '电池模型', value: '方形铝壳模组（220×190×180）' },
-  { name: '工位尺寸', value: '臂心-电池心 440mm' },
+  { name: '工位距离', value: '基坐标原点→母线中心约418mm；→电池中心约520mm（场景水平距离）' },
   { name: '夹爪类型', value: '齿轮-齿条双指' },
-  { name: '相机配置', value: '双工业相机（待标定）' },
+  { name: '相机配置', value: '双相机 · 使用本地标定配置' },
 ];
 
-// 口径与复赛终稿说明书一致：定位残差 27.74→9.18 mm、急停 A+B 长按 0.8 s、力矩 50 Hz 回传
+// Software settings and controls, not claims of measured physical accuracy.
 const KPIS = [
-  { v: '6+1', u: 'DOF' }, { v: '9.18', u: 'mm 双相机定位' },
-  { v: '0.8', u: 's 急停（A+B 长按）' }, { v: '50', u: 'Hz 力矩回传' },
+  { v: '6+1', u: 'DOF' }, { v: '10 px', u: '默认重投影筛选门限，非定位精度' },
+  { v: 'B', u: '仅人工接管时请求停止失能；自动流程用 App/现场急停' }, { v: '只读', u: '实测力矩与设备状态，过期标注' },
 ];
 
 // 四步工作流（对应导航①-④）：state = done | now | todo。
@@ -45,29 +43,15 @@ const KPIS = [
 const FLOW = [
   { no: 1, key: 'workshop', title: '零件库', sub: 'STEP 01 · 导入电池零件', state: 'todo' },
   { no: 2, key: 'sim', title: '仿真规划', sub: 'STEP 02 · 路径与动作', state: 'todo' },
-  { no: 3, key: 'teleop', title: '遥操作', sub: 'STEP 03 · 拆卸步骤设定', state: 'todo' },
-  { no: 4, key: 'live', title: '运行监控', sub: 'STEP 04 · VR 与相机画面', state: 'todo' },
+  { no: 3, key: 'teleop', title: '遥操作', sub: 'Unity 模式与状态 · 只读', state: 'todo' },
+  { no: 4, key: 'live', title: '运行监控', sub: '历史回放 / 实时状态', state: 'todo' },
 ];
 
 /* ===== 渲染（配置 → DOM） ===== */
 
 mountBackdrop();
 mountNav('home');
-
-renderStatList(document.getElementById('stat-list')!, SYSTEM);
-
-// 双模探测：统一走 companion.ts 的 watchCompanion（周期重探+变化才回调，服务后启动也能转绿）
-watchCompanion((h) => {
-  const idx = SYSTEM.findIndex((s) => s.probe === 'companion');
-  if (idx < 0) return;
-  if (h?.ok) {
-    SYSTEM[idx] = { ...SYSTEM[idx], lamp: 'ok', state: `在线 · 桥 ${h.bridge_clients} 客户端` };
-  } else {
-    SYSTEM[idx] = { ...SYSTEM[idx], lamp: 'warn', state: '未启动（演示模式）' };
-  }
-  renderStatList(document.getElementById('stat-list')!, SYSTEM);
-});
-
+mountWorkstationStatus(document.getElementById('sys-card'));
 
 document.getElementById('scene-list')!.innerHTML = SCENE.map((s) => `
   <li><b>${s.name}</b><span class="val">${s.value}</span></li>`).join('');
@@ -96,6 +80,7 @@ camera.up.set(0, 0, 1);
 camera.position.set(0.72, -0.92, 0.5);
 
 const controls = new OrbitControls(camera, renderer.domElement);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 controls.target.set(0, 0, 0.24);
 mountSceneHorizon(scene, camera, { distance: 1.5, width: 2.6, height: 0.9, glowZ: 0.06, dust: 90 });
 controls.enableDamping = true;
@@ -103,7 +88,7 @@ controls.dampingFactor = 0.08;
 controls.minDistance = 0.4; controls.maxDistance = 2.8;
 controls.enablePan = true; // 右键拖拽平移
 controls.maxPolarAngle = Math.PI * 0.55; // 允许略低于地平线，但别钻到地下
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 
 // 灯光：环境 + 两盏方向光（工业视口常见的冷白打光）
 scene.add(new THREE.AmbientLight(0xbfd4ff, 0.55));
@@ -128,10 +113,9 @@ scene.add(floor, grid);
 // quat=(w x y z)=(0,0,√2/2,√2/2) → THREE .set(x,y,z,w)。加载完成前不放行取景。
 let batteryGroup: THREE.Group | null = null;
 let batterySettled = false;
-loadBattery()
+loadWorkcell()
   .then(({ group }) => {
-    group.quaternion.set(0, 0.70711, 0.70711, 0); // MJCF (w x y z)=(0,0,√2/2,√2/2)
-    group.position.set(0.44, 0, 0.010);
+    // Geometry contains the saved Unity transforms, including the busbar offset.
     batteryGroup = group;
     scene.add(group);
   })
@@ -140,19 +124,7 @@ loadBattery()
 
 type UrdfRobot = { joints: Record<string, { setJointValue(v: number): boolean }> } & THREE.Object3D;
 let robot: UrdfRobot | null = null;
-
-// 演示摆动姿态方程（URDF 限位内；动画循环与自动取景共用）
-function setPose(rob: UrdfRobot, t: number): void {
-  // 小幅摆动：包络紧凑，臂始终保持在画面中心附近（大幅摆动会漂出取景）
-  rob.joints.joint1.setJointValue(Math.sin(t * 0.35) * 0.28);
-  rob.joints.joint2.setJointValue(-0.95 + Math.sin(t * 0.5) * 0.12);
-  rob.joints.joint3.setJointValue(-0.9 + Math.sin(t * 0.5 + 1.1) * 0.12);
-  rob.joints.joint4.setJointValue(0.2 + Math.sin(t * 0.7 + 2) * 0.08);
-  rob.joints.joint5.setJointValue(Math.sin(t * 0.45 + 0.5) * 0.18);
-  const grip = 0.5 + Math.sin(t * 0.9) * 0.5;
-  rob.joints.finger_left.setJointValue(grip * 0.02);   // [0, 0.05]
-  rob.joints.finger_right.setJointValue(-grip * 0.02); // [-0.05, 0]
-}
+let robotMeshesReady = false;
 
 // 加载覆盖层：说明 + 字节级进度条
 const loadMask = document.createElement('div');
@@ -206,6 +178,7 @@ void (async () => {
     );
 
     const mgr = new THREE.LoadingManager();
+    mgr.onLoad = () => { robotMeshesReady = true; };
     mgr.setURLModifier((url: string) => {
       const rel = url.split('/models/')[1]?.split('?')[0];
       return (rel && blobMap.get(rel)) || url;
@@ -238,7 +211,9 @@ void (async () => {
 
 function resize(): void {
   const w = host.clientWidth || 1, h = host.clientHeight || 1;
-  renderer.setSize(w, h, false);
+  // Keep CSS size in logical pixels; the backing buffer already includes DPR.
+  // Without this, Windows scaling crops the canvas toward the bottom/right.
+  renderer.setSize(w, h);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
 }
@@ -246,20 +221,13 @@ addEventListener('resize', resize);
 new ResizeObserver(resize).observe(host); // 滚动条出现压缩容器宽时 window resize 不触发（与 workshop 同款）
 resize();
 
-// 自动取景（两段）：① 密采样摆动包络（16 相位并集）定距离，保证摆动全程不出画面；
-// ② NDC 屏幕投影迭代校正，居中目标=展示姿态（t=0）包围盒——包络中心偏向末端扫掠侧，
-//    会让臂身恒定偏一侧，臂身居中才是视觉正确。固定视线方向（方位 30°/仰角 25°）+
-//    up=(0,0,1)+lookAt → 地平面在画面中数学上水平（无 roll）。
+// Frame current measured joints and the battery; Z-up keeps the floor level.
+// Refit once when the first hardware pose arrives, then preserve user navigation.
 function doFit(r: UrdfRobot): void {
   const box = new THREE.Box3();
-  const tmp = new THREE.Box3();
-  for (let k = 0; k < 16; k++) {
-    setPose(r, (k / 16) * (Math.PI * 2 / 0.35)); // 覆盖最慢关节的完整周期
-    tmp.setFromObject(r);
-    if (tmp.isEmpty()) return;
-    box.union(tmp);
-  }
-  // 电池模组（静态件）并入取景包络——窗口要同时容下臂摆动包络与电池
+  // Frame the received pose, never an unrelated demonstration sweep.
+  if (latestPose?.joints_rad) box.setFromObject(r);
+  // Include the static battery even while hardware feedback is unavailable.
   if (batteryGroup) {
     const bb = new THREE.Box3().setFromObject(batteryGroup);
     if (!bb.isEmpty()) box.union(bb);
@@ -268,8 +236,9 @@ function doFit(r: UrdfRobot): void {
   const size = box.getSize(new THREE.Vector3());
   const radius = size.length() * 0.5;
   if (!Number.isFinite(radius) || radius <= 0) return;
-  const dist = Math.min(Math.max((radius / Math.sin(THREE.MathUtils.degToRad(camera.fov * 0.5))) * 1.5, 1.3), controls.maxDistance);
-  const AZ = THREE.MathUtils.degToRad(18);
+  const halfFov = Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) * Math.min(1, camera.aspect));
+  const dist = Math.min(Math.max((radius / Math.sin(halfFov)) * 1.3, 0.85), controls.maxDistance);
+  const AZ = THREE.MathUtils.degToRad(198);
   const EL = THREE.MathUtils.degToRad(35);
   const dir = new THREE.Vector3(Math.cos(EL) * Math.sin(AZ), -Math.cos(EL) * Math.cos(AZ), Math.sin(EL));
   const center = box.getCenter(new THREE.Vector3());
@@ -279,66 +248,62 @@ function doFit(r: UrdfRobot): void {
   camera.lookAt(controls.target);
   controls.update();
 
-  setPose(r, 0);
-  const vbox = new THREE.Box3().setFromObject(r);
-  if (vbox.isEmpty()) return;
-  const corners: THREE.Vector3[] = [];
-  for (const x of [vbox.min.x, vbox.max.x]) for (const y of [vbox.min.y, vbox.max.y]) for (const z of [vbox.min.z, vbox.max.z]) corners.push(new THREE.Vector3(x, y, z));
-  const right = new THREE.Vector3();
-  const up = new THREE.Vector3();
-  for (let it = 0; it < 3; it++) {
-    camera.updateMatrixWorld();
-    let sx = 0, sy = 0;
-    for (const c of corners) {
-      const v = c.clone().project(camera);
-      if (!Number.isFinite(v.x) || !Number.isFinite(v.y)) return;
-      sx += v.x; sy += v.y;
-    }
-    sx /= corners.length; sy /= corners.length;
-    if (Math.abs(sx) < 0.01 && Math.abs(sy) < 0.01) break;
-    const halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) * dist;
-    right.setFromMatrixColumn(camera.matrixWorld, 0);
-    up.setFromMatrixColumn(camera.matrixWorld, 1);
-    // 符号：target/相机沿 +right(+up) 平移 → 画面内容左移(下移)——投影偏右(sx>0)时正需要左移
-    controls.target.addScaledVector(right, sx * halfH * camera.aspect);
-    controls.target.addScaledVector(up, sy * halfH);
-    camera.position.copy(controls.target).addScaledVector(dir, dist);
-    camera.lookAt(controls.target);
-    controls.update();
-  }
-  // 构图微调：臂略偏左上，底部按钮区留白（用户认可构图）
-  const halfH2 = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) * dist;
-  right.setFromMatrixColumn(camera.matrixWorld, 0);
-  up.setFromMatrixColumn(camera.matrixWorld, 1);
-  controls.target.addScaledVector(right, 0.16 * halfH2 * camera.aspect);
-  controls.target.addScaledVector(up, 0.09 * halfH2);
-  camera.position.copy(controls.target).addScaledVector(dir, dist);
-  camera.lookAt(controls.target);
-  controls.update();
+  const vbox = box.clone();
   // 地台跟随：移到臂身（展示姿态）中心正下方
   const cxy = vbox.getCenter(new THREE.Vector3());
   floor.position.set(cxy.x, cxy.y, -0.001);
   grid.position.set(cxy.x, cxy.y, 0);
 }
 
-const t0 = performance.now();
+let latestPose: StationState | null = null;
 let fitted = false;
+let fittedWithPose = false;
 const countMeshes = (root: THREE.Object3D): number => {
   let n = 0;
   root.traverse((o) => { if ((o as THREE.Mesh).isMesh && (o as THREE.Mesh).geometry?.attributes?.position) n++; });
   return n;
 };
 renderer.setAnimationLoop(() => {
+  if (robot && latestPose?.joints_rad) for (let i=0;i<6;i++) {
+    const joint = robot.joints[`joint${i+1}`];
+    if (joint) { (joint as {ignoreLimits?:boolean}).ignoreLimits = true; joint.setJointValue(latestPose.joints_rad[i]); }
+  }
   if (robot) {
-    if (!reduced) setPose(robot, (performance.now() - t0) / 1000);
+
     // fit 必须等全部网格就位：loadAsync 在骨架建好时即 resolve，网格异步继续到，
     // 提前量包围盒会得到空盒（NDC 投影 NaN、相机飞走）——每帧检查，齐了执行一次。
     // batterySettled：电池取景包络也要参与 fit，等它就绪（或确认失败）再取景
-    if (!fitted && batterySettled && countMeshes(robot) >= 30) {
+    if ((!fitted || (!fittedWithPose && !!latestPose?.joints_rad)) && batterySettled && robotMeshesReady && countMeshes(robot) >= 30) {
       fitted = true;
+      fittedWithPose = !!latestPose?.joints_rad;
       doFit(robot);
+    }
+  }
+  if (robot) {
+    robot.visible = !!latestPose?.joints_rad;
+    if (latestPose?.joints_rad) for (let i=0;i<6;i++) {
+      const joint = robot.joints[`joint${i+1}`];
+      if (joint) { (joint as {ignoreLimits?:boolean}).ignoreLimits = true; joint.setJointValue(latestPose.joints_rad[i]); }
     }
   }
   controls.update();
   renderer.render(scene, camera);
+});
+
+subscribeFeed(({envelope, status, error}) => {
+  const state = envelope?.state;
+  const live = status === 'fresh' && state?.stream === 'live';
+  if (live && state) latestPose = state;
+  const label = status === 'stale' ? '数据已中断' : live ? '实时只读展示' : state?.stream === 'test' ? '联调测试 · 非现场数据' : '等待 Unity 数据';
+  renderStatList(document.getElementById('stat-list')!, [
+    {name:'展示数据',lamp:live?'ok':'warn',state:label},
+    {name:'数据来源',lamp:live?'ok':'warn',state:state ? state.source==='hardware'?'硬件反馈':'仿真反馈':'尚未收到'},
+    {name:'自动 / 人工',lamp:live?'ok':'warn',state:state?modeText(state.mode.value)+(live?'':'（最后记录）'):'未记录'},
+    {name:'PICO 连接状态',lamp:picoReady?'ok':'warn',state:picoMessage},
+  ]);
+  document.getElementById('task-name')!.textContent = label;
+  document.getElementById('task-desc')!.textContent = state ? `${live?'':'最后记录：'}${state.activity}` : error || '等待 Unity 只读状态；历史回放仍可观看。';
+  document.getElementById('home-update')!.textContent = `最后接收：${displayTime(envelope?.received_at_unix)} · 数据采集：${displayTime(state?.timestamp_unix)}`;
+  document.getElementById('home-pose-status')!.textContent = `${label} · ${latestPose?.joints_rad ? 'J1–J6 实测姿态参考；夹爪几何未映射' : '暂无实测姿态'}`;
+  document.getElementById('home-pose-status')!.classList.toggle('is-stale',!live);
 });

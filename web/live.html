@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>历史回放 · 退役电池智能拆解工作站</title></head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>运行监控 · 退役电池智能拆解工作站</title></head>
 <body class="station-page">
 <header id="site-nav"></header>
 <main class="station-shell">
-  <div class="station-heading"><div><p class="eyebrow">运行监控 / 观众展示</p><h1>退役电池智能拆解工作站</h1><p class="subtitle">跟随真实记录，了解一次作业如何完成。</p></div><span class="readonly-tag">只读展示</span></div>
-  <div class="view-switch" aria-label="展示来源"><button id="history-tab" aria-pressed="true">历史回放</button><button id="stream-tab" aria-pressed="false">数据接入验证</button><span>操作仅影响浏览器视图</span></div>
+  <div class="station-heading"><div><p class="eyebrow">运行监控 / 观众展示</p><h1>退役电池智能拆解工作站</h1><p class="subtitle">查看真实历史记录，或只读订阅 Unity 当前状态。</p></div><span class="readonly-tag">只读展示</span></div>
+  <div class="view-switch" aria-label="展示来源"><button id="history-tab" aria-pressed="true">历史回放</button><button id="stream-tab" aria-pressed="false">实时订阅</button><span>操作仅影响浏览器视图</span></div>
   <section id="history-tools" class="history-tools"><label for="recording">选择记录</label><select id="recording"></select><p id="record-description"></p></section>
-  <section id="stream-tools" class="stream-tools" hidden><label for="endpoint">只读数据地址</label><input id="endpoint" type="url" value="http://127.0.0.1:8877/api/state"><button id="connect">连接展示数据</button><p>本地验收流会明确显示“联调测试”，不会显示为实时机械臂。连接仅发起 GET。</p></section>
+  <section id="stream-tools" class="stream-tools" hidden><label for="endpoint">只读数据地址</label><input id="endpoint" type="url"><button id="connect">连接展示数据</button><p>自动连接本站展示服务。仅接收数据，控制继续由本地工作站处理。</p></section>
   <div id="source-banner" class="source-banner" role="status"><strong id="source-label">历史回放</strong><span id="source-detail">来自本地实机测试日志；与当前机械臂在线状态无关。</span></div>
   <div class="station-grid">
     <section class="replay-main hud-panel">
@@ -19,13 +19,14 @@
     </section>
     <aside class="record-details">
       <section class="hud-panel mode-panel"><h2 class="hud-title">自动 / 人工模式</h2><strong id="mode-label">未记录</strong><p id="mode-evidence"></p></section>
-      <section class="hud-panel"><h2 class="hud-title">这条记录能确认什么</h2><dl class="facts"><div><dt>硬件反馈</dt><dd id="feedback">—</dd></div><div><dt>本地 / 后端使能</dt><dd id="armed">—</dd></div><div><dt>夹爪电机位置</dt><dd id="gripper">—</dd></div><div><dt>独立夹持状态</dt><dd id="holding">未记录</dd></div><div><dt>报警事件</dt><dd id="alarm">未记录</dd></div><div><dt>安全状态原值</dt><dd id="safety">—</dd></div></dl><p class="fine-note">“未记录”不代表正常、未夹持或未发生。</p></section>
+      <section class="hud-panel"><h2 class="hud-title">这条记录能确认什么</h2><dl class="facts"><div><dt>硬件反馈</dt><dd id="feedback">—</dd></div><div><dt>本地 / 后端使能</dt><dd id="armed">—</dd></div><div><dt>夹爪电机位置</dt><dd id="gripper">—</dd></div><div><dt>独立夹持状态</dt><dd id="holding">未记录</dd></div><div><dt>报警事件</dt><dd id="alarm">未记录</dd></div><div><dt>安全状态说明</dt><dd id="safety">—</dd></div></dl><p class="fine-note">“未记录”不代表正常、未夹持或未发生。</p></section>
       <section class="hud-panel provenance"><h2 class="hud-title">来源与时间</h2><p id="source-file"></p><p>最后接收更新<br><time id="last-update">历史文件，无实时连接</time></p><p id="evidence-ref"></p><a id="download" href="./replay/recordings.json" download>下载回放数据</a></section>
     </aside>
   </div>
   <section class="hud-panel telemetry"><div class="section-heading"><h2 class="hud-title">实测关节与力矩</h2><span>J1–J6 · 当前记录值</span></div><div id="joint-values" class="joint-values"></div><p class="fine-note">角度由日志 measured_rad 换算；力矩直接使用 torque_nm，不使用原站点演示波形。</p></section>
   <section id="timeline-section" class="hud-panel timeline-panel"><div class="section-heading"><h2 class="hud-title">过程记录</h2><span>点击跳转到对应时间</span></div><div id="timeline" class="timeline"></div></section>
   <details class="hud-panel evidence-panel"><summary>数据边界与原始记录</summary><p id="limitations"></p><p>未绑定原网站视频：没有证据证明视频和本次日志同一时间，因此不作为同步画面。</p><pre id="raw-record"></pre><div id="source-hashes"></div></details>
-  <footer>基于现有网站运行监控页的本地预览 · 控制继续由本地工作站处理</footer>
+  <section class="hud-panel telemetry" id="media-panel"></section>
+  <footer>工作站只读展示 · 控制继续由本地工作站处理</footer>
 </main><script type="module" src="/src/station.ts"></script>
 </body></html>

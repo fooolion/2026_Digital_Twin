@@ -5,6 +5,9 @@ export type FeedView = { envelope: Envelope | null; status: 'waiting' | 'fresh' 
 export const modeText = (value?: string) => value === 'automatic' ? '自动模式' : value === 'manual' ? 'PICO / 人工模式' : '模式未记录';
 export const displayTime = (stamp?: number | null) => stamp == null ? '尚未收到' : new Date(stamp * 1000).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', hour12: false });
 export function endpointFor(origin: string): string { return new URL('/api/state', origin).href; }
+// 当前站点没有展示接口（纯静态部署如 GitHub Pages：/api/* 恒 404）时的重试间隔。
+// 网关在场时的失败仍按原节奏重试；只有明确的 404 才放慢，避免逐秒打 404。
+export const MISSING_API_RETRY_MS = 30_000;
 
 // A repeated HTTP response cannot renew the source clock or revive a retired session.
 export class FeedTracker {
@@ -33,8 +36,9 @@ export class FeedTracker {
 
 export function subscribeFeed(onView: (view: FeedView) => void, endpoint = endpointFor(location.origin)): () => void {
   const tracker = new FeedTracker();
-  let stopped = false, error = '', timer: number | undefined, request: AbortController | undefined;
-  const emit = () => onView({ envelope: tracker.envelope, status: error ? 'stale' : tracker.status(performance.now()), error });
+  let stopped = false, error = '', missing = false, timer: number | undefined, request: AbortController | undefined;
+  // 从未收到过数据时的请求失败是“尚未收到”（waiting）而非“中断”：没有可冻结的最后记录。
+  const emit = () => onView({ envelope: tracker.envelope, status: error ? (tracker.envelope ? 'stale' : 'waiting') : tracker.status(performance.now()), error });
   const tick = window.setInterval(emit, 200);
   async function poll() {
     const controller = new AbortController(); request = controller;
@@ -43,12 +47,13 @@ export function subscribeFeed(onView: (view: FeedView) => void, endpoint = endpo
       const url = new URL(endpoint, location.href);
       if (url.username || url.password || (url.protocol !== 'https:' && !(url.protocol === 'http:' && ['127.0.0.1','localhost','[::1]'].includes(url.hostname)))) throw Error('仅支持 HTTPS 或本机只读接口');
       const response = await fetch(url, { signal: controller.signal, cache: 'no-store', credentials: 'omit' });
-      if (!response.ok) throw Error(`展示服务 HTTP ${response.status}`);
+      missing = response.status === 404;
+      if (!response.ok) throw Error(missing ? '当前站点未提供实时展示接口' : `展示服务 HTTP ${response.status}`);
       const value: unknown = await response.json();
       if (stopped) return;
       tracker.accept(value, performance.now()); error = '';
     } catch (e) { if (!stopped) error = e instanceof Error ? e.message : '展示服务不可达'; }
-    finally { clearTimeout(timeout); if (!stopped) { emit(); timer = window.setTimeout(() => void poll(), 1000); } }
+    finally { clearTimeout(timeout); if (!stopped) { emit(); timer = window.setTimeout(() => void poll(), missing ? MISSING_API_RETRY_MS : 1000); } }
   }
   const stop = () => { stopped = true; clearInterval(tick); clearTimeout(timer); request?.abort(); window.removeEventListener('pagehide', stop); };
   window.addEventListener('pagehide', stop, { once: true });

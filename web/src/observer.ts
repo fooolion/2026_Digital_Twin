@@ -25,4 +25,5 @@ subscribeFeed(({envelope,status,error}) => {
 });
 mountMedia(document.getElementById('media-panel')!);
 
-subscribeWorkstation(v=>{const p=v.status?.modules.find(m=>m.id==='pico');put('pico-connection',v.kind==='available'?(p?.reason||'未提供头显状态'):'工作站状态连接中断');});
+// 404（legacy）= 当前站点没有工作站状态接口：不算“连接中断”；接口链接仅在接口在场时显示
+subscribeWorkstation(v=>{const p=v.status?.modules.find(m=>m.id==='pico');put('pico-connection',v.kind==='available'?(p?.reason||'未提供头显状态'):v.kind==='legacy'?'本站未提供工作站状态接口':v.kind==='waiting'?'等待工作站状态':'工作站状态连接中断');const link=document.getElementById('pico-api-wrap');if(link)link.hidden=v.kind!=='available';});

@@ -133,7 +133,7 @@ async function connect(){
     const key=next?`${next.session_id}:${next.seq}`:'';
     if(next && view.status==='fresh' && key!==lastKey){drawState(next);text('source-file',`${next.source} · 会话 ${next.session_id}`);text('frame-counter',`seq ${next.seq}`);lastKey=key;}
     showConnection();
-    if(view.error)text('source-detail',`${view.error}；保留最后记录，不代表当前状态。`);
+    if(view.error)text('source-detail',`${view.error}；${envelope?'保留最后记录':'尚未收到记录'}，不代表当前状态。`);
   },(el('endpoint') as HTMLInputElement).value);
 }
 el('connect').onclick=()=>void connect();

@@ -15,6 +15,7 @@ import { mountNav, renderStatList } from './nav';
 import { subscribeFeed, modeText, displayTime } from './viewer-feed';
 import { mountWorkstationStatus } from './workstation-status';
 import './workstation-status.css';
+import { isState } from './station-state';
 import type { StationState } from './station-state';
 import { loadWorkcell } from './workcell';
 import { PAGE_HREF } from './nav';
@@ -226,7 +227,7 @@ resize();
 function doFit(r: UrdfRobot): void {
   const box = new THREE.Box3();
   // Frame the received pose, never an unrelated demonstration sweep.
-  if (latestPose?.joints_rad) box.setFromObject(r);
+  if (shownPose()?.joints_rad) box.setFromObject(r);
   // Include the static battery even while hardware feedback is unavailable.
   if (batteryGroup) {
     const bb = new THREE.Box3().setFromObject(batteryGroup);
@@ -256,35 +257,50 @@ function doFit(r: UrdfRobot): void {
 }
 
 let latestPose: StationState | null = null;
+// 没有实时数据时的历史兜底（纯静态部署如 GitHub Pages 没有本地展示网关，latestPose 永远为空，
+// 否则首页视口只剩电池）：取随站发布的回放记录里采集时间最新的一帧实测姿态——仍是记录数据而非演示动画，
+// 界面注明采集时间与“非实时”。文件缺失或校验失败则保持隐藏（原行为）。
+let historyPose: StationState | null = null;
+const shownPose = (): StationState | null => latestPose ?? historyPose;
+void fetch(`${import.meta.env.BASE_URL}replay/recordings.json`)
+  .then(async (res): Promise<void> => {
+    if (!res.ok) return;
+    const data = (await res.json()) as { runs?: { frames?: unknown[] }[] };
+    for (const f of (data.runs ?? []).flatMap((r) => r.frames ?? [])) {
+      if (isState(f) && (!historyPose || f.timestamp_unix > historyPose.timestamp_unix)) historyPose = f;
+    }
+  })
+  .catch(() => { /* 仅兜底：加载失败不影响其余功能 */ });
 let fitted = false;
-let fittedWithPose = false;
+let fittedWithPose = false;      // 已按实时姿态取景
+let fittedWithHistory = false;   // 已按历史记录姿态取景（实时数据首次到达后仍会再取景一次）
 const countMeshes = (root: THREE.Object3D): number => {
   let n = 0;
   root.traverse((o) => { if ((o as THREE.Mesh).isMesh && (o as THREE.Mesh).geometry?.attributes?.position) n++; });
   return n;
 };
 renderer.setAnimationLoop(() => {
-  if (robot && latestPose?.joints_rad) for (let i=0;i<6;i++) {
+  const pose = shownPose();
+  if (robot && pose?.joints_rad) for (let i=0;i<6;i++) {
     const joint = robot.joints[`joint${i+1}`];
-    if (joint) { (joint as {ignoreLimits?:boolean}).ignoreLimits = true; joint.setJointValue(latestPose.joints_rad[i]); }
+    if (joint) { (joint as {ignoreLimits?:boolean}).ignoreLimits = true; joint.setJointValue(pose.joints_rad[i]); }
   }
   if (robot) {
 
     // fit 必须等全部网格就位：loadAsync 在骨架建好时即 resolve，网格异步继续到，
     // 提前量包围盒会得到空盒（NDC 投影 NaN、相机飞走）——每帧检查，齐了执行一次。
     // batterySettled：电池取景包络也要参与 fit，等它就绪（或确认失败）再取景
-    if ((!fitted || (!fittedWithPose && !!latestPose?.joints_rad)) && batterySettled && robotMeshesReady && countMeshes(robot) >= 30) {
+    // 历史兜底姿态到达后取景一次；之后实时数据首次到达仍再取景一次（fittedWithPose），其后保持用户视角
+    const history = !latestPose?.joints_rad && !!pose?.joints_rad;
+    if ((!fitted || (!fittedWithHistory && history) || (!fittedWithPose && !!latestPose?.joints_rad)) && batterySettled && robotMeshesReady && countMeshes(robot) >= 30) {
       fitted = true;
+      fittedWithHistory = fittedWithHistory || history;
       fittedWithPose = !!latestPose?.joints_rad;
       doFit(robot);
     }
   }
   if (robot) {
-    robot.visible = !!latestPose?.joints_rad;
-    if (latestPose?.joints_rad) for (let i=0;i<6;i++) {
-      const joint = robot.joints[`joint${i+1}`];
-      if (joint) { (joint as {ignoreLimits?:boolean}).ignoreLimits = true; joint.setJointValue(latestPose.joints_rad[i]); }
-    }
+    robot.visible = !!pose?.joints_rad;
   }
   controls.update();
   renderer.render(scene, camera);
@@ -304,6 +320,10 @@ subscribeFeed(({envelope, status, error}) => {
   document.getElementById('task-name')!.textContent = label;
   document.getElementById('task-desc')!.textContent = state ? `${live?'':'最后记录：'}${state.activity}` : error || '等待 Unity 只读状态；历史回放仍可观看。';
   document.getElementById('home-update')!.textContent = `最后接收：${displayTime(envelope?.received_at_unix)} · 数据采集：${displayTime(state?.timestamp_unix)}`;
-  document.getElementById('home-pose-status')!.textContent = `${label} · ${latestPose?.joints_rad ? 'J1–J6 实测姿态参考；夹爪几何未映射' : '暂无实测姿态'}`;
-  document.getElementById('home-pose-status')!.classList.toggle('is-stale',!live);
+  const poseText = latestPose?.joints_rad ? 'J1–J6 实测姿态参考；夹爪几何未映射'
+    : historyPose?.joints_rad ? `历史记录姿态（${displayTime(historyPose.timestamp_unix)} 实测）· 非实时；夹爪几何未映射`
+    : '暂无实测姿态';
+  document.getElementById('home-pose-status')!.textContent = `${label} · ${poseText}`;
+  // 红色中断样式只用于“收到过数据后中断”；从未连上（waiting）用默认配色
+  document.getElementById('home-pose-status')!.classList.toggle('is-stale', status === 'stale');
 });

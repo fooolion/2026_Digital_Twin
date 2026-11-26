@@ -365,9 +365,7 @@ async function main(): Promise<void> {
       toast('已清除录制路径');
     },
     onSendReal(): void {
-      const modal = document.getElementById('send-modal');
-      modal?.classList.add('open');
-      document.getElementById('sm-cancel')?.focus(); // 焦点进弹窗（Esc/Tab 语义正确）
+      location.href = 'live.html?view=live';
     },
   });
   panel.setGripOpen(false);
@@ -700,20 +698,7 @@ async function main(): Promise<void> {
   Object.assign((window as any).__mj, { camera, ball, ikTarget, ik, tcpSite, demo }); // 调试句柄（控制台现场检查用）
   requestAnimationFrame(tick);
 
-  // ===== 下发实体臂弹窗（UI 先行：真机链路 P5 接入后开放）=====
-  const modal = document.getElementById('send-modal') as HTMLElement;
-  const smCancel = document.getElementById('sm-cancel');
-  const closeModal = (): void => {
-    modal.classList.remove('open');
-    if (smCancel) smCancel.focus();
-  };
-  document.getElementById('sm-cancel')?.addEventListener('click', closeModal);
-  document.getElementById('sm-confirm')?.addEventListener('click', () => {
-    closeModal();
-    toast('真机下发链路将在 P5 接入后开放 · 当前为界面预览');
-  });
-  modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
-  window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
 }
 
 main().catch((e: unknown) => {

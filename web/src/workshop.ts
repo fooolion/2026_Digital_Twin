@@ -272,7 +272,7 @@ function countTris(obj: THREE.Object3D): number {
 document.getElementById('apply-btn')!.addEventListener('click', () => {
   const sel = parts.find((p) => p.id === selectedId);
   if (!sel) { toast('请先在列表中选择零件'); return; }
-  toast(`已记录「${sel.name}」待投放 · 仿真场景放置位随场景定稿开放（挂账 P4-场景融合）`);
+  toast(`当前预览「${sel.name}」· 尚未同步到 Unity 或仿真场景`);
 });
 
 /* ===== 初始 ===== */

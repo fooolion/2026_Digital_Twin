@@ -8,7 +8,7 @@ const LINKS = [
   { href: 'index.html', key: 'home', label: '总览', no: null },
   { href: 'workshop.html', key: 'workshop', label: '零件库', no: 1 },
   { href: 'sim.html', key: 'sim', label: '仿真规划', no: 2 },
-  { href: 'teleop.html', key: 'teleop', label: '遥操作', no: 3 },
+  { href: 'teleop.html', key: 'teleop', label: '遥操作状态', no: 3 },
   { href: 'live.html', key: 'live', label: '运行监控', no: 4 },
   { href: 'about.html', key: 'about', label: '关于', no: null },
 ];
@@ -60,6 +60,11 @@ export interface StatItem { name: string; lamp: 'ok' | 'warn' | 'off'; state: st
 const STAT_LAMP_CLS: Record<string, string> = { ok: '', warn: 'lamp-warn', off: 'lamp-alarm' };
 const STAT_VAL_CLS: Record<string, string> = { ok: 'on', warn: 'warn', off: '' };
 export function renderStatList(el: HTMLElement, items: StatItem[]): void {
-  el.innerHTML = items.map((s) => `
-    <li><span class="lamp ${STAT_LAMP_CLS[s.lamp]}"></span><b>${s.name}</b><span class="val ${STAT_VAL_CLS[s.lamp]}">${s.state}</span></li>`).join('');
+  el.replaceChildren(...items.map(s => {
+    const row=document.createElement('li');
+    const lamp=document.createElement('span');lamp.className=`lamp ${STAT_LAMP_CLS[s.lamp]}`;
+    const name=document.createElement('b');name.textContent=s.name;
+    const value=document.createElement('span');value.className=`val ${STAT_VAL_CLS[s.lamp]}`;value.textContent=s.state;
+    row.append(lamp,name,value);return row;
+  }));
 }

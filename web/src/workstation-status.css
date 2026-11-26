@@ -1,0 +1,11 @@
+.workstation-status { margin: 12px 0; padding: 10px 12px; border: 1px solid #6e603d; border-radius: 8px; background: #26251ee6; color: #eee4ca; font-size: 13px; line-height: 1.65; }
+.workstation-status[hidden], .workstation-status [hidden] { display: none; }
+.workstation-status[data-ready="true"] { border-color: #326d5a; background: #143a2ce6; color: #c9efdc; }
+.workstation-summary { margin: 0; overflow-wrap: anywhere; }
+.workstation-status details { margin-top: 5px; }
+.workstation-status summary { cursor: pointer; color: #c5d1de; }
+.workstation-status ul { list-style: none; padding: 4px 0 0; margin: 0; }
+.workstation-status li { display: flex; gap: 8px; padding: 3px 0; border-top: 1px solid #ffffff0a; }
+.workstation-status li b { color: #d4bd85; flex: 0 0 60px; }
+.workstation-status li[data-ready="true"] b { color: #79d4ac; }
+.workstation-status li span { color: #c3cad4; overflow-wrap: anywhere; }

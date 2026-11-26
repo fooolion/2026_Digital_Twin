@@ -1,89 +1,16 @@
 <!doctype html>
 <html lang="zh-CN">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http%3A//www.w3.org/2000/svg%22%20viewBox=%220%200%20512%20512%22%3E%3Cpath%20fill=%22%232ee584%22%20d=%22M329.78%2020.344c-.842.003-1.687.005-2.53.03-25.534.782-51.27%2011.864-71.53%2032.064-40.637%2040.512-45.503%2099.74-12.75%20162.156%207.468-7.77%2017.948-12.625%2029.5-12.625%201.63%200%203.228.123%204.81.31-7.385-12.674-12.023-25.99-13.467-39.686-2.692-25.526%205.91-51.74%2025.906-75.594%2017.222-20.545%2042.123-29.6%2066.967-32.313%2015.924-1.738%2031.875-.833%2046.72%201.25-21.29-24.748-47.497-35.683-73.626-35.593zm127.94%2089.75c2.057%2014.84%202.9%2030.782%201.06%2046.687-2.86%2024.738-12.102%2049.482-32.686%2066.626-23.92%2019.92-50.076%2028.506-75.563%2025.813-12.917-1.366-25.496-5.572-37.53-12.25.288%201.948.438%203.942.438%205.968%200%2011.155-4.536%2021.308-11.844%2028.718C363.07%20302.49%20421.276%20296.65%20461.28%20256.78c23.21-23.127%2034.594-52.96%2031.97-81.81-2.11-23.183-13.242-45.94-35.53-64.876zM272.47%20220.656c-12.417%200-22.283%209.866-22.283%2022.28%200%2012.417%209.866%2022.283%2022.282%2022.283%2012.414%200%2022.28-9.867%2022.28-22.283%200-12.415-9.866-22.28-22.28-22.28zm-39.72%2012.25C161.344%20259.196%2083.694%20294.76%2019.094%20348.03v82.376c67.566-58.922%20143.974-114.322%20208.72-145.25-31.175%2064.465-87.04%20140.404-146.158%20207.688h78.72c52.763-63.457%2090.673-139.32%20118-209.375-1.93.28-3.903.436-5.907.436-22.517%200-40.97-18.452-40.97-40.97%200-3.46.43-6.812%201.25-10.03z%22/%3E%3C/svg%3E" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="遥操作：PICO 手柄键鼠镜像、三级防护安全联锁状态机与键位映射。" />
-    <title>遥操作 · 退役动力电池安全拆解数字孪生遥操作系统</title>
-  </head>
-  <body>
-    <header id="site-nav"></header>
-    <div class="ambient" aria-hidden="true"><div class="grid-bg"></div><div class="orb orb-b"></div></div>
-
-    <h1 class="sr-only">遥操作</h1>
-    <main class="page-shell teleop">
-      <!-- 左：安全联锁（三级防护状态机） + 链路 -->
-      <aside class="tp-left col-stack">
-        <section class="hud-panel tp-card tp-lock-card" id="lock-card">
-          <h2 class="hud-title">安全联锁</h2>
-          <div class="lock-state" id="lock-state">
-            <span class="lamp lamp-warn" id="lock-lamp"></span>
-            <b id="lock-name">LOCKED · 闭锁</b>
-          </div>
-          <p class="t-lo" id="lock-desc">上电默认闭锁，禁止一切下行指令</p>
-          <button type="button" class="tp-hold-btn" id="hold-btn" tabindex="0">
-            <span class="hold-fill" id="hold-fill"></span>
-            <span class="hold-label">长按 1.0s 解锁</span>
-          </button>
-          <button type="button" class="tp-estop-btn" id="tp-estop" hidden>急 停（A+B）</button>
-        </section>
-        <section class="hud-panel hud-card tp-card">
-          <h2 class="hud-title">链路状态</h2>
-          <ul class="stat-list" id="tp-stats"></ul>
-        </section>
-      </aside>
-
-      <!-- 中：VR 视口模拟（手柄浮于左下/右下，键鼠实时驱动） -->
-      <section class="hud-panel tp-view">
-        <div class="vp-tag">VR 视口镜像 · 键鼠操作实时映射到 PICO 手柄</div>
-        <div class="tp-vr-hint">
-          <b>PICO 端操作界面 · 等价镜像</b>
-          <span>下方的手柄即你在 PICO 里握着的手柄——用键鼠操作，状态实时同步显示</span>
-        </div>
-        <div class="tp-pad tp-pad-l" id="pad-l" aria-label="左手柄">
-          <div class="pad-name">L · 漫游</div>
-          <svg viewBox="0 0 120 210" class="pad-svg">
-            <ellipse cx="60" cy="52" rx="46" ry="46" class="p-ring"/>
-            <circle cx="60" cy="52" r="30" class="p-head"/>
-            <circle cx="60" cy="52" r="17" class="p-stickbase"/>
-            <circle cx="60" cy="52" r="7.5" class="p-thumb" id="l-thumb"/>
-            <circle cx="89" cy="32" r="7" class="p-btn p-x" id="l-x"/><text x="89" y="35.5" class="p-btntxt">X</text>
-            <circle cx="31" cy="32" r="7" class="p-btn p-y" id="l-y"/><text x="31" y="35.5" class="p-btntxt">Y</text>
-            <rect x="46" y="94" width="28" height="78" rx="13" class="p-handle"/>
-            <circle cx="60" cy="122" r="6" class="p-grip" id="l-grip"/>
-          </svg>
-          <div class="pad-io" id="l-io">—</div>
-        </div>
-        <div class="tp-pad tp-pad-r" id="pad-r" aria-label="右手柄">
-          <div class="pad-name">R · 操作</div>
-          <svg viewBox="0 0 120 210" class="pad-svg">
-            <ellipse cx="60" cy="52" rx="46" ry="46" class="p-ring"/>
-            <circle cx="60" cy="52" r="30" class="p-head"/>
-            <circle cx="60" cy="52" r="17" class="p-stickbase"/>
-            <circle cx="60" cy="52" r="7.5" class="p-thumb" id="r-thumb"/>
-            <circle cx="89" cy="32" r="7" class="p-btn p-b" id="r-b"/><text x="89" y="35.5" class="p-btntxt">B</text>
-            <circle cx="31" cy="32" r="7" class="p-btn p-a" id="r-a"/><text x="31" y="35.5" class="p-btntxt">A</text>
-            <rect x="46" y="94" width="28" height="78" rx="13" class="p-handle"/>
-            <circle cx="60" cy="122" r="6" class="p-grip" id="r-grip"/>
-          </svg>
-          <div class="pad-io" id="r-io">—</div>
-        </div>
-      </section>
-
-      <!-- 右：映射表 + 事件日志 -->
-      <div class="tp-bottom">
-        <section class="hud-panel hud-card tp-card">
-          <h2 class="hud-title">键鼠映射</h2>
-          <table class="tp-map" id="tp-map"></table>
-        </section>
-        <section class="hud-panel hud-card tp-card tp-log-card">
-          <h2 class="hud-title">事件日志</h2>
-          <ul class="tp-log" id="tp-log"></ul>
-        </section>
-      </div>
-    </main>
-
-    <script type="module" src="/src/teleop.ts"></script>
-  </body>
-</html>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>遥操作状态 · 退役电池智能拆解工作站</title></head>
+<body class="station-page">
+<header id="site-nav"></header>
+<main class="station-shell">
+  <div class="station-heading"><div><p class="eyebrow">UNITY / 操作员状态</p><h1>遥操作状态</h1><p class="subtitle">查看本地工作站的模式与状态，所有控制由操作员在本地完成。</p></div><span class="readonly-tag">只读展示</span></div>
+  <div id="observer-banner" class="source-banner" role="status"><strong id="observer-status">等待 Unity 数据</strong><span id="observer-detail">正在连接本站展示服务</span></div>
+  <div class="observer-grid">
+    <section class="hud-panel observer-card"><h2 class="hud-title">自动 / 人工模式</h2><h3 id="observer-mode">未记录</h3><p id="observer-evidence"></p><h2 class="hud-title">工作站最近状态</h2><p id="observer-activity">尚未收到状态</p><p id="observer-time" class="fine-note"></p><p id="observer-session" class="fine-note"></p></section>
+    <section class="hud-panel observer-card"><h2 class="hud-title">最近一次反馈</h2><dl class="facts"><div><dt>反馈就绪</dt><dd id="observer-feedback">未记录</dd></div><div><dt>本地 / 后端使能</dt><dd id="observer-armed">未记录</dd></div><div><dt>安全状态说明</dt><dd id="observer-safety">未记录</dd></div></dl><p class="fine-note">选择人工模式、USB 授权、输入新鲜及屏幕抓拍是不同状态。<span id="pico-connection">等待工作站状态</span> · <a href="/api/workstation" target="_blank" rel="noopener">PICO 状态接口（只读）</a></p><p><a href="live.html?view=live">查看实测关节与完整记录</a> · <a href="live.html">观看历史回放</a></p></section>
+  </div>
+  <section class="hud-panel telemetry" id="media-panel"></section>
+  <footer>网页没有使能、急停、运动或下发指令入口。</footer>
+</main><script type="module" src="/src/observer.ts"></script>
+</body></html>
